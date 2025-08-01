@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Student Data Entry</title>
+    <style>
+        /* Basic CSS for better readability - we'll refine this later */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin: auto;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding doesn't increase width */
+        }
+        .category-inputs {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr); /* STD, SC (B,G), ST (B,G), etc. */
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            align-items: end; /* Aligns labels to the bottom of the grid cell */
+        }
+        .category-inputs label {
+            text-align: center;
+        }
+        .category-inputs div {
+            text-align: center;
+        }
+        .category-inputs input {
+            text-align: center;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #outputTable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        #outputTable th, #outputTable td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        #outputTable th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>School Student Data Entry</h1>
+        <p>Please select your class and enter the student strength.</p>
+
+        <div class="form-group">
+            <label for="classSelect">Select Class:</label>
+            <select id="classSelect">
+                <option value="">-- Please Select --</option>
+                </select>
+        </div>
+
+        <div id="dataEntryForm" style="display:none;">
+            <h2>Enter Student Data for <span id="selectedClassDisplay"></span></h2>
+
+            <div class="category-inputs">
+                <div></div> <label>SC (B)</label>
+                <label>SC (G)</label>
+                <label>ST (B)</label>
+                <label>ST (G)</label>
+                <label>VJ/NT (B)</label>
+                <label>VJ/NT (G)</label>
+                <label>SBC (B)</label>
+                <label>SBC (G)</label>
+                <label>OBC (B)</label>
+                <label>OBC (G)</label>
+                <label>NBC (B)</label>
+                <label>NBC (G)</label>
+                <label>Total Boys</label>
+                <label>Total Girls</label>
+                <label>Class Total</label>
+                <label>Sing.</label>
+
+                <div id="stdLabel"></div> <input type="number" id="scB" min="0" value="0">
+                <input type="number" id="scG" min="0" value="0">
+                <input type="number" id="stB" min="0" value="0">
+                <input type="number" id="stG" min="0" value="0">
+                <input type="number" id="vjntB" min="0" value="0">
+                <input type="number" id="vjntG" min="0" value="0">
+                <input type="number" id="sbcB" min="0" value="0">
+                <input type="number" id="sbcG" min="0" value="0">
+                <input type="number" id="obcB" min="0" value="0">
+                <input type="number" id="obcG" min="0" value="0">
+                <input type="number" id="nbcB" min="0" value="0">
+                <input type="number" id="nbcG" min="0" value="0">
+                <input type="number" id="totalBoys" min="0" value="0" readonly>
+                <input type="number" id="totalGirls" min="0" value="0" readonly>
+                <input type="number" id="classTotal" min="0" value="0" readonly>
+                <input type="text" id="singTeacher" placeholder="Teacher Initials">
+            </div>
+
+            <button id="saveDataButton">Save Data</button>
+        </div>
+
+        <button id="exportCsvButton" style="display:none;">Download All Data as CSV</button>
+
+        <div id="outputContainer" style="margin-top: 30px;">
+            <h2>Current Data Overview</h2>
+            <table id="outputTable">
+                <thead>
+                    <tr>
+                        <th>STD</th>
+                        <th>SC (B)</th>
+                        <th>SC (G)</th>
+                        <th>ST (B)</th>
+                        <th>ST (G)</th>
+                        <th>VJ/NT (B)</th>
+                        <th>VJ/NT (G)</th>
+                        <th>SBC (B)</th>
+                        <th>SBC (G)</th>
+                        <th>OBC (B)</th>
+                        <th>OBC (G)</th>
+                        <th>NBC (B)</th>
+                        <th>NBC (G)</th>
+                        <th>Total Boys</th>
+                        <th>Total Girls</th>
+                        <th>Class Total</th>
+                        <th>Sing.</th>
+                    </tr>
+                </thead>
+                <tbody id="outputTableBody">
+                    </tbody>
+                <tfoot>
+                    <tr id="schoolTotalRow">
+                        <th>एकूण शालेय पट</th>
+                        <td id="totalSchoolSCB">0</td>
+                        <td id="totalSchoolSCG">0</td>
+                        <td id="totalSchoolSTB">0</td>
+                        <td id="totalSchoolSTG">0</td>
+                        <td id="totalSchoolVJNTB">0</td>
+                        <td id="totalSchoolVJNTG">0</td>
+                        <td id="totalSchoolSBCB">0</td>
+                        <td id="totalSchoolSBCG">0</td>
+                        <td id="totalSchoolOBCB">0</td>
+                        <td id="totalSchoolOBCG">0</td>
+                        <td id="totalSchoolNBCB">0</td>
+                        <td id="totalSchoolNBCG">0</td>
+                        <td id="totalSchoolBoys">0</td>
+                        <td id="totalSchoolGirls">0</td>
+                        <td id="totalSchoolStudent">0</td>
+                        <td></td> </tr>
+                </tfoot>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
